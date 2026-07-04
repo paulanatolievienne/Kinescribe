@@ -1,0 +1,1256 @@
+<!DOCTYPE html>
+<!-- saved from url=(0053)file:///C:/Users/DELL/Downloads/kinescribe%20(4).html -->
+<html lang="fr"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>KinéScribe IA</title>
+<link href="./KinéScribe IA_phoneVersion_files/css2" rel="stylesheet">
+<script src="./KinéScribe IA_phoneVersion_files/jspdf.umd.min.js.download"></script>
+<script src="./KinéScribe IA_phoneVersion_files/jspdf.plugin.autotable.min.js.download"></script>
+<style>
+:root {
+  --blue:#2563EB;--blue-light:#EFF6FF;--blue-mid:#BFDBFE;--blue-dark:#1D4ED8;
+  --red:#EF4444;--red-light:#FEF2F2;
+  --green:#10B981;--green-light:#ECFDF5;
+  --amber:#F59E0B;--amber-light:#FFFBEB;
+  --purple:#7C3AED;--purple-light:#F5F3FF;
+  --gray-50:#F8FAFC;--gray-100:#F1F5F9;--gray-200:#E2E8F0;--gray-300:#CBD5E1;
+  --gray-400:#94A3B8;--gray-500:#64748B;--gray-600:#475569;--gray-700:#334155;
+  --gray-800:#1E293B;--gray-900:#0F172A;
+  --font-display:'DM Serif Display',Georgia,serif;
+  --font-body:'DM Sans',system-ui,sans-serif;
+  --radius:16px;--radius-sm:10px;
+  --shadow:0 1px 3px rgba(0,0,0,.06),0 4px 16px rgba(0,0,0,.06);
+  --shadow-md:0 4px 24px rgba(37,99,235,.12),0 1px 4px rgba(0,0,0,.08);
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:var(--font-body);background:var(--gray-100);min-height:100vh;display:flex;align-items:flex-start;justify-content:center;padding:20px 0 40px;}
+.phone{width:100%;max-width:420px;min-height:100vh;background:#fff;box-shadow:0 8px 64px rgba(0,0,0,.15);border-radius:32px;overflow:hidden;display:flex;flex-direction:column;position:relative;}
+
+/* Status bar */
+.statusbar{background:var(--blue);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:10px 20px 8px;font-size:11px;font-weight:500;flex-shrink:0;}
+.statusbar-center{font-family:var(--font-display);font-size:13px;}
+
+/* Header */
+.header{background:var(--blue);color:#fff;padding:14px 20px 18px;flex-shrink:0;}
+.header-row{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;}
+.header-title{font-family:var(--font-display);font-size:26px;line-height:1.1;}
+.header-title em{font-style:italic;opacity:.85;}
+.header-sub{font-size:11px;font-weight:400;opacity:.7;margin-top:3px;letter-spacing:.03em;text-transform:uppercase;}
+.header-actions{display:flex;align-items:center;gap:6px;flex-shrink:0;margin-top:2px;}
+
+/* Session selector */
+.session-selector{background:rgba(255,255,255,.12);border-radius:10px;padding:5px 7px;display:flex;gap:3px;}
+.session-tab{font-size:10px;font-weight:600;color:rgba(255,255,255,.65);padding:4px 8px;border-radius:6px;cursor:pointer;border:none;background:transparent;font-family:var(--font-body);letter-spacing:.03em;transition:all .15s;white-space:nowrap;}
+.session-tab.active{background:#fff;color:var(--blue);}
+
+/* Gear button */
+.gear-btn{width:32px;height:32px;border-radius:50%;border:none;background:rgba(255,255,255,.15);color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s;flex-shrink:0;}
+.gear-btn:hover{background:rgba(255,255,255,.25);transform:rotate(30deg);}
+.gear-btn svg{width:17px;height:17px;}
+
+/* Patient bar */
+.patient-bar{background:var(--blue-dark);padding:10px 20px;display:flex;align-items:center;gap:10px;flex-shrink:0;}
+.patient-bar input{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.25);border-radius:8px;color:#fff;font-family:var(--font-body);font-size:13px;padding:6px 10px;outline:none;flex:1;}
+.patient-bar input::placeholder{color:rgba(255,255,255,.5);}
+.patient-bar input:focus{border-color:rgba(255,255,255,.6);background:rgba(255,255,255,.2);}
+.patient-label{font-size:11px;color:rgba(255,255,255,.65);font-weight:500;white-space:nowrap;}
+
+/* Scroll area */
+.scroll-area{flex:1;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:16px;-webkit-overflow-scrolling:touch;}
+
+/* Mic + Timer */
+.mic-section{display:flex;flex-direction:column;align-items:center;gap:10px;padding:8px 0;}
+.timer-display{font-family:var(--font-display);font-size:28px;color:var(--gray-800);letter-spacing:.05em;min-height:36px;transition:color .3s;}
+.timer-display.active{color:var(--red);}
+.mic-btn{width:92px;height:92px;border-radius:50%;border:none;cursor:pointer;background:var(--blue);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 0 rgba(37,99,235,.4),var(--shadow-md);transition:transform .15s,box-shadow .15s,background .2s;outline:none;}
+.mic-btn:hover{transform:scale(1.04);}
+.mic-btn:active{transform:scale(.97);}
+.mic-btn svg{width:34px;height:34px;}
+.mic-btn.recording{background:var(--red);animation:pulse 1.6s ease-in-out infinite;}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(239,68,68,.5),var(--shadow-md);}50%{box-shadow:0 0 0 18px rgba(239,68,68,0),var(--shadow-md);}100%{box-shadow:0 0 0 0 rgba(239,68,68,0),var(--shadow-md);}}
+.mic-label{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--gray-500);}
+.mic-label.active{color:var(--red);}
+.rec-indicator{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:600;color:var(--red);letter-spacing:.05em;opacity:0;transition:opacity .3s;text-transform:uppercase;}
+.rec-indicator.show{opacity:1;}
+.rec-dot{width:7px;height:7px;border-radius:50%;background:var(--red);animation:blink 1s step-start infinite;}
+@keyframes blink{50%{opacity:0;}}
+.session-badge{display:inline-flex;align-items:center;gap:5px;background:var(--blue-light);color:var(--blue);font-size:10px;font-weight:700;padding:3px 10px;border-radius:20px;letter-spacing:.05em;text-transform:uppercase;}
+
+/* EVA Badge */
+.eva-banner{background:linear-gradient(135deg,var(--blue-light),#F0F9FF);border:1.5px solid var(--blue-mid);border-radius:var(--radius);padding:14px 16px;display:none;flex-direction:column;gap:10px;}
+.eva-banner.show{display:flex;}
+.eva-title{font-size:11px;font-weight:700;color:var(--blue);text-transform:uppercase;letter-spacing:.06em;}
+.eva-row{display:flex;align-items:center;gap:10px;}
+.eva-label{font-size:12px;color:var(--gray-600);font-weight:500;white-space:nowrap;min-width:70px;}
+.eva-bar-wrap{flex:1;height:10px;background:var(--gray-200);border-radius:20px;overflow:hidden;}
+.eva-bar{height:100%;border-radius:20px;transition:width .6s cubic-bezier(.34,1.56,.64,1);}
+.eva-val{font-size:13px;font-weight:700;color:var(--gray-800);min-width:28px;text-align:right;}
+
+/* Card */
+.card{background:var(--gray-50);border:1px solid var(--gray-200);border-radius:var(--radius);overflow:hidden;}
+.card-header{display:flex;align-items:center;justify-content:space-between;padding:12px 16px 10px;border-bottom:1px solid var(--gray-200);}
+.card-title{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--gray-500);display:flex;align-items:center;gap:6px;}
+.card-title-icon{width:18px;height:18px;background:var(--blue);border-radius:5px;display:flex;align-items:center;justify-content:center;}
+.card-title-icon svg{width:10px;height:10px;color:#fff;}
+.word-count{font-size:11px;color:var(--gray-400);font-weight:500;}
+.transcript-area{min-height:120px;max-height:220px;overflow-y:auto;padding:12px 16px;font-size:14px;line-height:1.65;color:var(--gray-700);outline:none;font-family:var(--font-body);-webkit-overflow-scrolling:touch;}
+.transcript-area:empty::before{content:"Appuyez sur le micro pour démarrer la dictée…";color:var(--gray-400);font-style:italic;pointer-events:none;}
+.transcript-area:focus{background:#fff;}
+.interim-text{color:var(--gray-400);font-style:italic;}
+.autosave-bar{display:flex;align-items:center;justify-content:space-between;padding:6px 16px;background:var(--gray-50);border-top:1px solid var(--gray-200);}
+.autosave-status{font-size:10px;color:var(--gray-400);display:flex;align-items:center;gap:5px;}
+.autosave-dot{width:5px;height:5px;border-radius:50%;background:var(--gray-300);}
+.autosave-dot.saved{background:var(--green);}
+.restore-btn{font-size:10px;color:var(--blue);font-weight:600;cursor:pointer;border:none;background:none;font-family:var(--font-body);padding:0;}
+
+/* Buttons */
+.actions-row{display:flex;gap:10px;}
+.btn{flex:1;padding:13px 12px;border:none;border-radius:var(--radius-sm);font-family:var(--font-body);font-size:13px;font-weight:600;cursor:pointer;transition:all .15s;display:flex;align-items:center;justify-content:center;gap:7px;outline:none;}
+.btn:active{transform:scale(.98);}
+.btn svg{width:16px;height:16px;flex-shrink:0;}
+.btn-primary{background:var(--blue);color:#fff;box-shadow:0 2px 8px rgba(37,99,235,.3);}
+.btn-primary:hover{background:var(--blue-dark);}
+.btn-primary:disabled{background:var(--gray-300);color:var(--gray-400);box-shadow:none;cursor:not-allowed;}
+.btn-ghost{background:var(--gray-100);color:var(--gray-600);border:1px solid var(--gray-200);}
+.btn-ghost:hover{background:var(--gray-200);}
+.btn-success{background:var(--green);color:#fff;box-shadow:0 2px 8px rgba(16,185,129,.3);width:100%;}
+.btn-success:hover{background:#059669;}
+.spinner{width:15px;height:15px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+
+/* BDK */
+.bdk-card{background:#fff;border:1.5px solid var(--blue-mid);border-radius:var(--radius);overflow:hidden;}
+.bdk-card-header{background:var(--blue);padding:14px 16px;display:flex;align-items:center;justify-content:space-between;}
+.bdk-card-title{font-family:var(--font-display);font-size:15px;color:#fff;}
+.bdk-badge{background:rgba(255,255,255,.2);color:#fff;font-size:10px;font-weight:600;padding:3px 8px;border-radius:20px;letter-spacing:.05em;text-transform:uppercase;}
+.bdk-section{border-bottom:1px solid var(--gray-100);}
+.bdk-section:last-child{border-bottom:none;}
+.bdk-section-header{display:flex;align-items:center;justify-content:space-between;padding:11px 16px 7px;}
+.bdk-section-header-left{display:flex;align-items:center;gap:8px;}
+.bdk-section-num{width:22px;height:22px;background:var(--blue-light);color:var(--blue);border-radius:6px;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.bdk-section-title{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--blue);}
+.edit-btn{font-size:10px;font-weight:600;color:var(--gray-400);border:none;background:none;cursor:pointer;font-family:var(--font-body);padding:2px 6px;border-radius:4px;transition:all .15s;display:flex;align-items:center;gap:3px;}
+.edit-btn:hover{background:var(--blue-light);color:var(--blue);}
+.edit-btn svg{width:11px;height:11px;}
+.bdk-section-body{padding:0 16px 13px;font-size:13px;line-height:1.7;color:var(--gray-700);white-space:pre-wrap;}
+.bdk-section-body .missing{color:var(--gray-400);font-style:italic;}
+.bdk-section-edit{padding:0 16px 13px;}
+.bdk-edit-textarea{width:100%;min-height:80px;font-size:13px;line-height:1.7;color:var(--gray-700);font-family:var(--font-body);border:1.5px solid var(--blue-mid);border-radius:8px;padding:8px 10px;outline:none;resize:vertical;background:var(--blue-light);}
+.bdk-edit-actions{display:flex;gap:6px;margin-top:6px;}
+.bdk-edit-save{font-size:11px;font-weight:600;color:#fff;background:var(--blue);border:none;border-radius:6px;padding:5px 12px;cursor:pointer;font-family:var(--font-body);}
+.bdk-edit-cancel{font-size:11px;font-weight:600;color:var(--gray-500);background:var(--gray-100);border:none;border-radius:6px;padding:5px 10px;cursor:pointer;font-family:var(--font-body);}
+.memo-card{background:var(--green-light);border:1.5px solid #A7F3D0;border-radius:var(--radius);overflow:hidden;}
+.memo-card-header{background:var(--green);padding:12px 16px;display:flex;align-items:center;justify-content:space-between;}
+.memo-card-title{font-family:var(--font-display);font-size:14px;color:#fff;}
+.memo-card-body{padding:14px 16px;font-size:13px;line-height:1.7;color:#065F46;white-space:pre-wrap;}
+.memo-edit-btn{font-size:10px;font-weight:600;color:rgba(255,255,255,.8);border:none;background:rgba(255,255,255,.2);cursor:pointer;font-family:var(--font-body);padding:3px 8px;border-radius:5px;}
+
+/* Divider */
+.divider{display:flex;align-items:center;gap:10px;color:var(--gray-400);font-size:11px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:var(--gray-200);}
+
+/* ══════════════════════════════════
+   SETTINGS PANEL
+══════════════════════════════════ */
+.panel-overlay{position:fixed;inset:0;background:rgba(15,23,42,.5);z-index:200;opacity:0;pointer-events:none;transition:opacity .25s;}
+.panel-overlay.show{opacity:1;pointer-events:all;}
+.settings-panel{position:fixed;top:0;right:0;bottom:0;width:min(380px,100vw);background:#fff;box-shadow:-8px 0 40px rgba(0,0,0,.15);transform:translateX(100%);transition:transform .3s cubic-bezier(.32,0,.67,0);z-index:201;overflow-y:auto;display:flex;flex-direction:column;}
+.settings-panel.show{transform:translateX(0);transition-timing-function:cubic-bezier(.33,1,.68,1);}
+.settings-header{background:var(--blue);color:#fff;padding:20px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;}
+.settings-title{font-family:var(--font-display);font-size:18px;}
+.settings-close{width:32px;height:32px;border-radius:50%;border:none;background:rgba(255,255,255,.2);color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:18px;}
+.settings-body{padding:20px;display:flex;flex-direction:column;gap:20px;flex:1;}
+.settings-section{display:flex;flex-direction:column;gap:10px;}
+.settings-section-title{font-size:10px;font-weight:700;color:var(--gray-400);letter-spacing:.1em;text-transform:uppercase;}
+.settings-field{display:flex;flex-direction:column;gap:4px;}
+.settings-label{font-size:12px;font-weight:600;color:var(--gray-700);}
+.settings-input{border:1.5px solid var(--gray-200);border-radius:8px;padding:9px 12px;font-family:var(--font-body);font-size:13px;color:var(--gray-800);outline:none;transition:border-color .15s;}
+.settings-input:focus{border-color:var(--blue);}
+.settings-row{display:flex;gap:10px;}
+.settings-row .settings-field{flex:1;}
+.settings-save{width:100%;padding:12px;background:var(--blue);color:#fff;border:none;border-radius:var(--radius-sm);font-family:var(--font-body);font-size:14px;font-weight:600;cursor:pointer;margin-top:4px;}
+.settings-save:hover{background:var(--blue-dark);}
+
+/* ══════════════════════════════════
+   ROI DASHBOARD
+══════════════════════════════════ */
+.roi-section{border-top:1px solid var(--gray-100);padding-top:16px;}
+.roi-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.roi-card{background:var(--gray-50);border:1px solid var(--gray-200);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:3px;}
+.roi-card.blue{background:var(--blue-light);border-color:var(--blue-mid);}
+.roi-card.green{background:var(--green-light);border-color:#A7F3D0;}
+.roi-card.purple{background:var(--purple-light);border-color:#DDD6FE;}
+.roi-card.amber{background:var(--amber-light);border-color:#FDE68A;}
+.roi-period{font-size:9px;font-weight:700;color:var(--gray-400);letter-spacing:.08em;text-transform:uppercase;}
+.roi-value{font-family:var(--font-display);font-size:20px;color:var(--gray-900);line-height:1.1;}
+.roi-value.blue{color:var(--blue);}
+.roi-value.green{color:var(--green);}
+.roi-value.purple{color:var(--purple);}
+.roi-value.amber{color:var(--amber);}
+.roi-desc{font-size:10px;color:var(--gray-500);line-height:1.4;}
+.roi-sport{background:linear-gradient(135deg,#7C3AED,#2563EB);border-radius:12px;padding:14px;color:#fff;display:flex;align-items:center;gap:12px;}
+.roi-sport-emoji{font-size:28px;}
+.roi-sport-text{font-size:12px;line-height:1.5;opacity:.9;}
+.roi-sport-text strong{font-size:14px;display:block;opacity:1;}
+.roi-ca{background:linear-gradient(135deg,var(--green),#059669);border-radius:12px;padding:14px;color:#fff;}
+.roi-ca-label{font-size:10px;font-weight:700;opacity:.8;letter-spacing:.06em;text-transform:uppercase;}
+.roi-ca-value{font-family:var(--font-display);font-size:26px;margin-top:2px;}
+.roi-ca-sub{font-size:11px;opacity:.8;margin-top:2px;}
+
+/* Modal */
+.modal-overlay{position:fixed;inset:0;background:rgba(15,23,42,.5);display:flex;align-items:center;justify-content:center;z-index:200;padding:20px;opacity:0;pointer-events:none;transition:opacity .2s;}
+.modal-overlay.show{opacity:1;pointer-events:all;}
+.modal{background:#fff;border-radius:var(--radius);padding:24px 20px;max-width:320px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.2);transform:scale(.95);transition:transform .2s;}
+.modal-overlay.show .modal{transform:scale(1);}
+.modal-icon{width:44px;height:44px;background:var(--red-light);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 12px;}
+.modal-icon svg{width:22px;height:22px;color:var(--red);}
+.modal-title{font-family:var(--font-display);font-size:17px;color:var(--gray-900);text-align:center;margin-bottom:6px;}
+.modal-text{font-size:13px;color:var(--gray-500);text-align:center;line-height:1.5;margin-bottom:20px;}
+.modal-actions{display:flex;gap:8px;}
+.modal-cancel{flex:1;padding:10px;border:1px solid var(--gray-200);border-radius:var(--radius-sm);font-family:var(--font-body);font-size:13px;font-weight:600;color:var(--gray-600);background:var(--gray-50);cursor:pointer;}
+.modal-confirm{flex:1;padding:10px;border:none;border-radius:var(--radius-sm);font-family:var(--font-body);font-size:13px;font-weight:600;color:#fff;background:var(--red);cursor:pointer;}
+
+/* Toast */
+.toast{position:fixed;top:20px;left:50%;transform:translateX(-50%) translateY(-80px);background:var(--gray-900);color:#fff;padding:10px 18px;border-radius:24px;font-size:13px;font-weight:500;box-shadow:var(--shadow-md);transition:transform .3s cubic-bezier(.34,1.56,.64,1);z-index:400;white-space:nowrap;pointer-events:none;max-width:90vw;text-align:center;}
+.toast.show{transform:translateX(-50%) translateY(0);}
+.toast.error{background:var(--red);}
+.toast.success{background:var(--green);}
+.footer{background:var(--gray-50);border-top:1px solid var(--gray-200);padding:12px 20px;text-align:center;font-size:10px;color:var(--gray-400);flex-shrink:0;letter-spacing:.03em;}
+::-webkit-scrollbar{width:4px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--gray-200);border-radius:4px;}
+</style>
+</head>
+<body>
+<div class="phone">
+
+  <!-- Status bar -->
+  <div class="statusbar">
+    <span id="clock">20:04</span>
+    <span class="statusbar-center">KinéScribe IA</span>
+    <span style="opacity:.4">●●●</span>
+  </div>
+
+  <!-- Header -->
+  <div class="header">
+    <div class="header-row">
+      <div>
+        <div class="header-title">Kiné<em>Scribe</em> IA</div>
+        <div class="header-sub" id="headerSub">Bilan Diagnostic Kinésithérapique</div>
+      </div>
+      <div class="header-actions">
+        <div class="session-selector">
+          <button class="session-tab active" data-type="initial" onclick="setSessionType(&#39;initial&#39;)">Initial</button>
+          <button class="session-tab" data-type="suivi" onclick="setSessionType(&#39;suivi&#39;)">Suivi</button>
+          <button class="session-tab" data-type="fin" onclick="setSessionType(&#39;fin&#39;)">Fin</button>
+        </div>
+        <button class="gear-btn" onclick="openSettings()" title="Paramètres">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.325.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 011.37.49l1.296 2.247a1.125 1.125 0 01-.26 1.431l-1.003.827c-.293.241-.438.613-.43.992a7.723 7.723 0 010 .255c-.008.378.137.75.43.991l1.004.827c.424.35.534.955.26 1.43l-1.298 2.247a1.125 1.125 0 01-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.47 6.47 0 01-.22.128c-.331.183-.581.495-.644.869l-.213 1.281c-.09.543-.56.94-1.11.94h-2.594c-.55 0-1.019-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 01-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 01-1.369-.49l-1.297-2.247a1.125 1.125 0 01.26-1.431l1.004-.827c.292-.24.437-.613.43-.991a6.932 6.932 0 010-.255c.007-.38-.138-.751-.43-.992l-1.004-.827a1.125 1.125 0 01-.26-1.43l1.297-2.247a1.125 1.125 0 011.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.086.22-.128.332-.183.582-.495.644-.869l.214-1.28z"></path>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Patient bar -->
+  <div class="patient-bar">
+    <span class="patient-label">Patient :</span>
+    <input type="text" id="patientName" placeholder="Nom Prénom du patient…" autocomplete="off" oninput="triggerAutosave()">
+  </div>
+
+  <!-- Scroll area -->
+  <div class="scroll-area" id="scrollArea">
+
+    <!-- Mic + Timer -->
+    <div class="mic-section">
+      <div class="timer-display" id="timerDisplay">00:00</div>
+      <button class="mic-btn" id="micBtn" onclick="toggleRecording()">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 18.75a6 6 0 006-6v-1.5m-6 7.5a6 6 0 01-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 01-3-3V4.5a3 3 0 116 0v8.25a3 3 0 01-3 3z"></path>
+        </svg>
+      </button>
+      <div class="rec-indicator" id="recIndicator"><div class="rec-dot"></div> En cours d'enregistrement</div>
+      <div class="mic-label" id="micLabel">Démarrer la séance</div>
+      <div class="session-badge" id="sessionBadge">📋 Bilan initial</div>
+    </div>
+
+    <!-- EVA Banner (F) -->
+    <div class="eva-banner" id="evaBanner">
+      <div class="eva-title">📊 Scores EVA détectés</div>
+      <div id="evaRows"></div>
+    </div>
+
+    <!-- Transcript card -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">
+          <div class="card-title-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L6.832 19.82a4.5 4.5 0 01-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 011.13-1.897L16.863 4.487z"></path></svg>
+          </div>
+          Transcription live
+        </div>
+        <span class="word-count" id="wordCount">0 mot</span>
+      </div>
+      <div class="transcript-area" id="transcriptArea" contenteditable="true" spellcheck="true"></div>
+      <div class="autosave-bar">
+        <span class="autosave-status">
+          <span class="autosave-dot" id="autosaveDot"></span>
+          <span id="autosaveLabel">Non sauvegardé</span>
+        </span>
+        <button class="restore-btn" id="restoreBtn" onclick="restoreDraft()" style="display: block;">↩ Restaurer</button>
+      </div>
+    </div>
+
+    <!-- Actions -->
+    <div class="actions-row">
+      <button class="btn btn-ghost" onclick="confirmClear()">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"></path></svg>
+        Effacer
+      </button>
+      <button class="btn btn-primary" id="analyzeBtn" onclick="analyzeWithAI()" disabled="">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z"></path></svg>
+        Générer le Bilan
+      </button>
+    </div>
+
+    <!-- Result area -->
+    <div id="resultArea" style="display:none;flex-direction:column;gap:16px;">
+      <div class="divider">Résultats IA</div>
+      <div class="bdk-card">
+        <div class="bdk-card-header">
+          <span class="bdk-card-title">Bilan Diagnostic Kinésithérapique</span>
+          <span class="bdk-badge" id="bdkBadge">IA · Initial</span>
+        </div>
+        <div id="bdkContent"></div>
+      </div>
+      <div class="memo-card">
+        <div class="memo-card-header">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="white" stroke-width="2" width="18" height="18"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 17.25v3.375c0 .621-.504 1.125-1.125 1.125h-9.75a1.125 1.125 0 01-1.125-1.125V7.875c0-.621.504-1.125 1.125-1.125H6.75a9.06 9.06 0 011.5.124m7.5 10.376h3.375c.621 0 1.125-.504 1.125-1.125V11.25c0-4.46-3.243-8.161-7.5-8.876a9.06 9.06 0 00-1.5-.124H9.375c-.621 0-1.125.504-1.125 1.125v3.5m7.5 10.375H9.375a1.125 1.125 0 01-1.125-1.125v-9.25m12 6.625v-1.875a3.375 3.375 0 00-3.375-3.375h-1.5a1.125 1.125 0 01-1.125-1.125v-1.5a3.375 3.375 0 00-3.375-3.375H9.75"></path></svg>
+          <span class="memo-card-title">Mémo Patient — Exercices</span>
+          <button class="memo-edit-btn" onclick="editSection(&#39;MEMO&#39;)">✏️ Éditer</button>
+        </div>
+        <div class="memo-card-body" id="memoContent"></div>
+      </div>
+      <button class="btn btn-success" onclick="downloadPDF()">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"></path></svg>
+        Télécharger le rapport PDF
+      </button>
+    </div>
+
+  </div><!-- end scroll-area -->
+  <div class="footer">KinéScribe IA — Usage professionnel uniquement • Données confidentielles</div>
+</div>
+
+<!-- ══ SETTINGS PANEL ══ -->
+<div class="panel-overlay" id="panelOverlay" onclick="closeSettings()"></div>
+<div class="settings-panel" id="settingsPanel">
+  <div class="settings-header">
+    <span class="settings-title">⚙️ Paramètres</span>
+    <button class="settings-close" onclick="closeSettings()">×</button>
+  </div>
+  <div class="settings-body">
+
+    <!-- Profil -->
+    <div class="settings-section">
+      <div class="settings-section-title">👤 Profil kinésithérapeute</div>
+      <div class="settings-field">
+        <label class="settings-label">Prénom &amp; Nom</label>
+        <input class="settings-input" id="cfg-name" placeholder="Sylvain Fournier" value="Sylvain Fournier">
+      </div>
+      <div class="settings-field">
+        <label class="settings-label">Titre / Spécialité</label>
+        <input class="settings-input" id="cfg-title" placeholder="Masseur-Kinésithérapeute" value="Masseur-Kinésithérapeute">
+      </div>
+      <div class="settings-field">
+        <label class="settings-label">Email professionnel</label>
+        <input class="settings-input" id="cfg-email" placeholder="cabinet@exemple.fr" type="email">
+      </div>
+    </div>
+
+    <!-- Tarification -->
+    <div class="settings-section">
+      <div class="settings-section-title">💶 Tarification &amp; activité</div>
+      <div class="settings-row">
+        <div class="settings-field">
+          <label class="settings-label">Prix consultation (€)</label>
+          <input class="settings-input" id="cfg-price" placeholder="35" type="number" value="35">
+        </div>
+        <div class="settings-field">
+          <label class="settings-label">Séances / jour</label>
+          <input class="settings-input" id="cfg-daily" placeholder="8" type="number" value="8">
+        </div>
+      </div>
+      <div class="settings-field">
+        <label class="settings-label">Jours travaillés / semaine</label>
+        <input class="settings-input" id="cfg-days" placeholder="5" type="number" value="5">
+      </div>
+    </div>
+
+    <!-- ROI Dashboard -->
+    <div class="settings-section roi-section">
+      <div class="settings-section-title">📈 Temps &amp; revenus récupérés grâce à KinéScribe</div>
+      <div style="font-size:11px;color:var(--gray-400);margin-bottom:4px;">Basé sur 15 min économisées par consultation vs rédaction manuelle</div>
+
+      <div class="roi-grid" id="roiGrid"><!-- rempli par JS --></div>
+
+      <div class="roi-ca" id="roiCA" style="margin-top:10px;"></div>
+      <div class="roi-sport" id="roiSport" style="margin-top:10px;"></div>
+    </div>
+
+    <button class="settings-save" onclick="saveSettings()">✓ Enregistrer les paramètres</button>
+  </div>
+</div>
+
+<!-- Confirm Modal -->
+<div class="modal-overlay" id="confirmModal">
+  <div class="modal">
+    <div class="modal-icon"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z"></path></svg></div>
+    <div class="modal-title">Effacer la séance ?</div>
+    <div class="modal-text">La transcription, les résultats IA et le brouillon seront supprimés.</div>
+    <div class="modal-actions">
+      <button class="modal-cancel" onclick="closeModal()">Annuler</button>
+      <button class="modal-confirm" onclick="clearAll()">Effacer</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ─────────────────────────────────────────
+//  CONFIG
+// ─────────────────────────────────────────
+const MISTRAL_API_KEY = "vl1iUWRcgPVUw2k83aga55xo9PVD6Mka";
+const AUTOSAVE_KEY    = 'kinescribe_draft';
+const SETTINGS_KEY    = 'kinescribe_settings';
+const STATS_KEY       = 'kinescribe_stats';
+const MIN_SAVED_PER_SESSION = 15; // minutes économisées par séance
+
+const SESSION_CONFIGS = {
+  initial:{label:'📋 Bilan initial',badge:'IA · Initial',sub:'Bilan Diagnostic Kinésithérapique',
+    prompt:`TU ES UN SCRIBE MÉDICAL EXPERT EN KINÉSITHÉRAPIE FRANÇAISE. BILAN INITIAL — sois exhaustif sur l'anamnèse, les antécédents, les tests cliniques.
+RÈGLES : NE JAMAIS INVENTER. Si absent : "Non abordé". Utilise "Le patient rapporte..." / "Le praticien note...".
+FORMAT STRICT :
+###SUBJECTIF###
+[Motif, EVA, localisation, histoire, antécédents, contexte de vie]
+###OBJECTIF###
+[Tests cliniques, bilans articulaires/musculaires, observations]
+###DIAGNOSTIC###
+[Diagnostic kiné, hypothèses, limitations fonctionnelles]
+###PLAN###
+[Objectifs CT/MT, techniques, fréquence, durée]
+###MEMO###
+[Exercices et conseils en langage simple pour le patient]`},
+  suivi:{label:'🔄 Séance de suivi',badge:'IA · Suivi',sub:'Compte-rendu de séance',
+    prompt:`TU ES UN SCRIBE MÉDICAL EXPERT EN KINÉSITHÉRAPIE FRANÇAISE. SÉANCE DE SUIVI — évolution, techniques réalisées, résultats.
+RÈGLES : NE JAMAIS INVENTER. Si absent : "Non abordé".
+FORMAT STRICT :
+###SUBJECTIF###
+[Ressenti depuis dernière séance, EVA, compliance exercices]
+###OBJECTIF###
+[Techniques réalisées, résultats observés, réévaluations]
+###DIAGNOSTIC###
+[Évolution du tableau clinique]
+###PLAN###
+[Modifications du plan, objectifs prochaine séance]
+###MEMO###
+[Mise à jour exercices, nouveaux conseils]`},
+  fin:{label:'✅ Bilan de fin',badge:'IA · Fin de prise en charge',sub:'Bilan de fin de prise en charge',
+    prompt:`TU ES UN SCRIBE MÉDICAL EXPERT EN KINÉSITHÉRAPIE FRANÇAISE. BILAN DE FIN — synthèse, résultats, recommandations de sortie.
+RÈGLES : NE JAMAIS INVENTER. Si absent : "Non abordé".
+FORMAT STRICT :
+###SUBJECTIF###
+[Bilan subjectif final, satisfaction, douleur résiduelle EVA]
+###OBJECTIF###
+[Résultats finaux, comparaison avec bilan initial]
+###DIAGNOSTIC###
+[Objectifs atteints/non atteints, état fonctionnel final]
+###PLAN###
+[Recommandations sortie, rééducation autonome, prévention récidives]
+###MEMO###
+[Programme entretien domicile, conseils long terme, signes alerte]`}
+};
+
+// ─────────────────────────────────────────
+//  STATE
+// ─────────────────────────────────────────
+let recognition=null,isRecording=false,finalTranscript='',bdkData={};
+let currentSessionType='initial',timerInterval=null,timerSeconds=0;
+let autosaveTimer=null,abortController=null;
+let appSettings={name:'Sylvain Fournier',title:'Masseur-Kinésithérapeute',email:'',price:35,daily:8,days:5};
+let appStats={totalSessions:0,totalMinutesSaved:0};
+
+// ─────────────────────────────────────────
+//  INIT
+// ─────────────────────────────────────────
+function init() {
+  loadSettings(); loadStats(); updateClock(); checkForDraft();
+  setInterval(updateClock, 10000);
+}
+
+// ─────────────────────────────────────────
+//  CLOCK
+// ─────────────────────────────────────────
+function updateClock(){
+  const n=new Date();
+  document.getElementById('clock').textContent=
+    n.getHours().toString().padStart(2,'0')+':'+n.getMinutes().toString().padStart(2,'0');
+}
+
+// ─────────────────────────────────────────
+//  TOAST
+// ─────────────────────────────────────────
+let toastTimer;
+function showToast(msg,type=''){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.className='toast show '+type;
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>{t.className='toast';},3000);
+}
+
+// ─────────────────────────────────────────
+//  SESSION TYPE
+// ─────────────────────────────────────────
+function setSessionType(type){
+  currentSessionType=type;
+  const c=SESSION_CONFIGS[type];
+  document.querySelectorAll('.session-tab').forEach(t=>t.classList.toggle('active',t.dataset.type===type));
+  document.getElementById('sessionBadge').textContent=c.label;
+  document.getElementById('headerSub').textContent=c.sub;
+  document.getElementById('bdkBadge').textContent=c.badge;
+}
+
+// ─────────────────────────────────────────
+//  TIMER
+// ─────────────────────────────────────────
+function startTimer(){timerSeconds=0;renderTimer();timerInterval=setInterval(()=>{timerSeconds++;renderTimer();},1000);document.getElementById('timerDisplay').classList.add('active');}
+function stopTimer(){clearInterval(timerInterval);timerInterval=null;document.getElementById('timerDisplay').classList.remove('active');}
+function resetTimer(){stopTimer();timerSeconds=0;renderTimer();}
+function renderTimer(){const m=Math.floor(timerSeconds/60).toString().padStart(2,'0'),s=(timerSeconds%60).toString().padStart(2,'0');document.getElementById('timerDisplay').textContent=m+':'+s;}
+
+// ─────────────────────────────────────────
+//  SETTINGS
+// ─────────────────────────────────────────
+function loadSettings(){
+  try{const s=localStorage.getItem(SETTINGS_KEY);if(s){appSettings={...appSettings,...JSON.parse(s)};}}catch(e){}
+  document.getElementById('cfg-name').value=appSettings.name||'';
+  document.getElementById('cfg-title').value=appSettings.title||'';
+  document.getElementById('cfg-email').value=appSettings.email||'';
+  document.getElementById('cfg-price').value=appSettings.price||35;
+  document.getElementById('cfg-daily').value=appSettings.daily||8;
+  document.getElementById('cfg-days').value=appSettings.days||5;
+}
+function saveSettings(){
+  appSettings={
+    name:document.getElementById('cfg-name').value.trim()||'Kinésithérapeute',
+    title:document.getElementById('cfg-title').value.trim()||'Masseur-Kinésithérapeute',
+    email:document.getElementById('cfg-email').value.trim(),
+    price:parseFloat(document.getElementById('cfg-price').value)||35,
+    daily:parseInt(document.getElementById('cfg-daily').value)||8,
+    days:parseInt(document.getElementById('cfg-days').value)||5,
+  };
+  try{localStorage.setItem(SETTINGS_KEY,JSON.stringify(appSettings));}catch(e){}
+  renderROI();
+  showToast('✅ Paramètres enregistrés','success');
+}
+function openSettings(){
+  loadSettings(); renderROI();
+  document.getElementById('panelOverlay').classList.add('show');
+  document.getElementById('settingsPanel').classList.add('show');
+}
+function closeSettings(){
+  document.getElementById('panelOverlay').classList.remove('show');
+  document.getElementById('settingsPanel').classList.remove('show');
+}
+
+// ─────────────────────────────────────────
+//  STATS
+// ─────────────────────────────────────────
+function loadStats(){
+  try{const s=localStorage.getItem(STATS_KEY);if(s){appStats={...appStats,...JSON.parse(s)};}}catch(e){}
+}
+function saveStats(){
+  try{localStorage.setItem(STATS_KEY,JSON.stringify(appStats));}catch(e){}
+}
+function recordSession(){
+  appStats.totalSessions=(appStats.totalSessions||0)+1;
+  appStats.totalMinutesSaved=(appStats.totalMinutesSaved||0)+MIN_SAVED_PER_SESSION;
+  saveStats();
+}
+
+// ─────────────────────────────────────────
+//  ROI DASHBOARD
+// ─────────────────────────────────────────
+function renderROI(){
+  const {price,daily,days}=appSettings;
+  const perSession=MIN_SAVED_PER_SESSION; // min
+  const sessDay=daily, sessWeek=daily*days, sessMo=sessWeek*4, sessYear=sessMo*12;
+
+  // Temps économisé
+  const minDay=Math.round(sessDay*perSession);
+  const minWeek=Math.round(sessWeek*perSession);
+  const minMo=Math.round(sessMo*perSession);
+  const minYear=Math.round(sessYear*perSession);
+
+  function fmtTime(min){if(min<60)return min+'min';const h=Math.floor(min/60),m=min%60;return h+'h'+(m?m:'');}
+
+  const grid=document.getElementById('roiGrid');
+  grid.innerHTML=`
+    <div class="roi-card blue">
+      <div class="roi-period">Aujourd'hui</div>
+      <div class="roi-value blue">${fmtTime(minDay)}</div>
+      <div class="roi-desc">${sessDay} séances · ${minDay} min récupérées</div>
+    </div>
+    <div class="roi-card">
+      <div class="roi-period">Cette semaine</div>
+      <div class="roi-value">${fmtTime(minWeek)}</div>
+      <div class="roi-desc">${sessWeek} séances · ${Math.round(minWeek/60*10)/10}h récupérées</div>
+    </div>
+    <div class="roi-card">
+      <div class="roi-period">Ce mois</div>
+      <div class="roi-value">${fmtTime(minMo)}</div>
+      <div class="roi-desc">${sessMo} séances · ${Math.round(minMo/60*10)/10}h récupérées</div>
+    </div>
+    <div class="roi-card green">
+      <div class="roi-period">Cette année</div>
+      <div class="roi-value green">${fmtTime(minYear)}</div>
+      <div class="roi-desc">${sessYear} séances · ${Math.round(minYear/60)} heures !</div>
+    </div>`;
+
+  // CA récupéré : temps économisé = consultations supplémentaires possibles
+  const extraConsultMo=Math.floor(minMo/30); // 30min par consultation
+  const extraCaMo=extraConsultMo*price;
+  const extraConsultYear=Math.floor(minYear/30);
+  const extraCaYear=extraConsultYear*price;
+  document.getElementById('roiCA').innerHTML=`
+    <div class="roi-ca-label">💶 Consultations supplémentaires possibles</div>
+    <div class="roi-ca-value">+${extraCaMo} € / mois</div>
+    <div class="roi-ca-sub">≈ ${extraConsultMo} consultations · ${extraCaYear.toLocaleString('fr-FR')} € / an récupérables</div>`;
+
+  // Métrique fun : sport
+  const hYear=minYear/60;
+  const matchFoot=Math.round(hYear/1.5*10)/10; // match de foot ~90min
+  const matchTennis=Math.round(hYear/1.25*10)/10;
+  const films=Math.round(hYear/2*10)/10;
+  const sport=matchFoot>=2
+    ? {emoji:'⚽',txt:`${matchFoot} matchs de foot`,desc:'de quoi profiter du terrain, pas seulement le soigner 😄'}
+    : {emoji:'🎾',txt:`${matchTennis} sets de tennis`,desc:'pour rester en forme entre deux consultations 😉'};
+  document.getElementById('roiSport').innerHTML=`
+    <div class="roi-sport-emoji">${sport.emoji}</div>
+    <div class="roi-sport-text">
+      <strong>Vous gagnez l'équivalent de ${sport.txt} par an</strong>
+      ${sport.desc}<br><span style="opacity:.65;font-size:10px">Ou ${films} films 🍿 si vous préférez</span>
+    </div>`;
+}
+
+// ─────────────────────────────────────────
+//  AUTOSAVE
+// ─────────────────────────────────────────
+function triggerAutosave(){clearTimeout(autosaveTimer);autosaveTimer=setTimeout(saveDraft,2000);setAutosaveStatus('saving');}
+function saveDraft(){
+  try{
+    localStorage.setItem(AUTOSAVE_KEY,JSON.stringify({
+      transcript:document.getElementById('transcriptArea').innerText,
+      patient:document.getElementById('patientName').value,
+      sessionType:currentSessionType,savedAt:Date.now()
+    }));
+    setAutosaveStatus('saved');
+  }catch(e){setAutosaveStatus('error');}
+}
+function setAutosaveStatus(state){
+  const dot=document.getElementById('autosaveDot'),label=document.getElementById('autosaveLabel');
+  if(state==='saved'){dot.className='autosave-dot saved';label.textContent='Sauvegardé à '+new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});}
+  else if(state==='saving'){dot.className='autosave-dot';label.textContent='Sauvegarde…';}
+  else{dot.className='autosave-dot';label.textContent='Non sauvegardé';}
+}
+function checkForDraft(){
+  try{const r=localStorage.getItem(AUTOSAVE_KEY);if(r){const d=JSON.parse(r);if(d.transcript&&d.transcript.trim().length>5)document.getElementById('restoreBtn').style.display='block';}}catch(e){}
+}
+function restoreDraft(){
+  try{
+    const r=localStorage.getItem(AUTOSAVE_KEY);if(!r)return;
+    const d=JSON.parse(r);
+    if(d.transcript){finalTranscript=d.transcript;document.getElementById('transcriptArea').innerText=d.transcript;updateWordCount();updateAnalyzeBtn();}
+    if(d.patient)document.getElementById('patientName').value=d.patient;
+    if(d.sessionType)setSessionType(d.sessionType);
+    showToast('✅ Brouillon restauré','success');
+    document.getElementById('restoreBtn').style.display='none';
+    setAutosaveStatus('saved');
+  }catch(e){showToast('❌ Impossible de restaurer.','error');}
+}
+function clearDraft(){try{localStorage.removeItem(AUTOSAVE_KEY);}catch(e){}document.getElementById('restoreBtn').style.display='none';}
+
+// ─────────────────────────────────────────
+//  MODALS
+// ─────────────────────────────────────────
+function confirmClear(){
+  const text=document.getElementById('transcriptArea').innerText.trim();
+  if(!text&&document.getElementById('resultArea').style.display==='none'){showToast('Rien à effacer.');return;}
+  document.getElementById('confirmModal').classList.add('show');
+}
+function closeModal(){document.getElementById('confirmModal').classList.remove('show');}
+document.getElementById('confirmModal').addEventListener('click',e=>{if(e.target===document.getElementById('confirmModal'))closeModal();});
+
+// ─────────────────────────────────────────
+//  SPEECH RECOGNITION
+// ─────────────────────────────────────────
+function toggleRecording(){isRecording?stopRecording():startRecording();}
+function startRecording(){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){showToast('❌ Micro non supporté sur ce navigateur.','error');return;}
+  recognition=new SR(); recognition.lang='fr-FR'; recognition.continuous=true; recognition.interimResults=true;
+  recognition.onstart=()=>{isRecording=true;startTimer();document.getElementById('micBtn').classList.add('recording');document.getElementById('micLabel').textContent='Arrêter la séance';document.getElementById('micLabel').classList.add('active');document.getElementById('recIndicator').classList.add('show');showToast('🎙️ Enregistrement démarré','success');};
+  recognition.onresult=(event)=>{
+    let interim='';
+    for(let i=event.resultIndex;i<event.results.length;i++){
+      const t=event.results[i][0].transcript;
+      if(event.results[i].isFinal)finalTranscript+=t+' ';else interim+=t;
+    }
+    renderTranscript(finalTranscript,interim);updateWordCount();updateAnalyzeBtn();triggerAutosave();
+  };
+  recognition.onerror=(e)=>{if(e.error==='not-allowed')showToast('❌ Accès micro refusé.','error');else if(e.error!=='no-speech')showToast('⚠️ Erreur micro : '+e.error,'error');};
+  recognition.onend=()=>{if(isRecording){try{recognition.start();}catch(e){}}};
+  try{recognition.start();}catch(e){showToast('❌ Impossible de démarrer le micro.','error');}
+}
+function stopRecording(){
+  isRecording=false;if(recognition)recognition.stop();stopTimer();
+  document.getElementById('micBtn').classList.remove('recording');
+  document.getElementById('micLabel').textContent='Démarrer la séance';
+  document.getElementById('micLabel').classList.remove('active');
+  document.getElementById('recIndicator').classList.remove('show');
+  showToast('⏹ Séance terminée — '+document.getElementById('timerDisplay').textContent);
+}
+function renderTranscript(final,interim){
+  const area=document.getElementById('transcriptArea');
+  area.innerHTML=escapeHtml(final)+(interim?`<span class="interim-text"> ${escapeHtml(interim)}</span>`:'');
+  area.scrollTop=area.scrollHeight;
+}
+function escapeHtml(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function updateWordCount(){const t=document.getElementById('transcriptArea').innerText.trim(),c=t?t.split(/\s+/).length:0;document.getElementById('wordCount').textContent=c+' mot'+(c>1?'s':'');}
+function updateAnalyzeBtn(){document.getElementById('analyzeBtn').disabled=document.getElementById('transcriptArea').innerText.trim().length<5;}
+function clearAll(){
+  closeModal();if(isRecording)stopRecording();resetTimer();
+  finalTranscript='';document.getElementById('transcriptArea').innerHTML='';
+  document.getElementById('wordCount').textContent='0 mot';
+  document.getElementById('analyzeBtn').disabled=true;
+  document.getElementById('resultArea').style.display='none';
+  document.getElementById('evaBanner').classList.remove('show');
+  clearDraft();showToast('🗑️ Séance effacée');
+}
+document.getElementById('transcriptArea').addEventListener('input',()=>{finalTranscript=document.getElementById('transcriptArea').innerText;updateWordCount();updateAnalyzeBtn();triggerAutosave();});
+
+// ─────────────────────────────────────────
+//  F — EVA DETECTION
+// ─────────────────────────────────────────
+function detectEVA(text){
+  const results=[];
+  // Patterns : "EVA X/10", "X sur 10", "X/10", "douleur de X"
+  const patterns=[
+    /EVA[^0-9]{0,20}(\d+(?:[.,]\d)?)\s*(?:\/\s*10|sur\s*10)/gi,
+    /(\d+(?:[.,]\d)?)\s*(?:\/\s*10|sur\s*10)/gi,
+  ];
+  const labels=['Au repos','À l\'effort','Initial'];
+  const seen=new Set();
+  for(const re of patterns){
+    let m;re.lastIndex=0;
+    while((m=re.exec(text))!==null){
+      const val=parseFloat(m[1].replace(',','.'));
+      if(!isNaN(val)&&val>=0&&val<=10&&!seen.has(val)){
+        seen.add(val);
+        // Chercher contexte autour
+        const ctx=text.slice(Math.max(0,m.index-50),m.index+50).toLowerCase();
+        let label=labels[seen.size-1]||'EVA';
+        if(ctx.includes('repos'))label='Au repos';
+        else if(ctx.includes('effort')||ctx.includes('lève')||ctx.includes('mouvement'))label='À l\'effort';
+        results.push({val,label});
+        if(results.length>=3)return results;
+      }
+    }
+  }
+  return results;
+}
+
+function renderEVA(evaList){
+  if(!evaList||evaList.length===0){document.getElementById('evaBanner').classList.remove('show');return;}
+  const colors=(v)=>v<=3?'#10B981':v<=6?'#F59E0B':'#EF4444';
+  document.getElementById('evaRows').innerHTML=evaList.map(e=>`
+    <div class="eva-row">
+      <div class="eva-label">${e.label}</div>
+      <div class="eva-bar-wrap"><div class="eva-bar" style="width:${e.val*10}%;background:${colors(e.val)}"></div></div>
+      <div class="eva-val" style="color:${colors(e.val)}">${e.val}/10</div>
+    </div>`).join('');
+  document.getElementById('evaBanner').classList.add('show');
+}
+
+// ─────────────────────────────────────────
+//  AI ANALYSIS
+// ─────────────────────────────────────────
+async function analyzeWithAI(){
+  const text=document.getElementById('transcriptArea').innerText.trim();
+  if(!text||text.length<5){showToast('⚠️ Aucun texte à analyser.','error');return;}
+  const btn=document.getElementById('analyzeBtn');
+  btn.disabled=true;btn.innerHTML='<div class="spinner"></div> Analyse en cours…';
+  abortController=new AbortController();
+  const timeout=setTimeout(()=>abortController.abort(),60000);
+  try{
+    const cfg=SESSION_CONFIGS[currentSessionType];
+    const resp=await fetch('https://api.mistral.ai/v1/chat/completions',{
+      method:'POST',signal:abortController.signal,
+      headers:{'Content-Type':'application/json','Authorization':`Bearer ${MISTRAL_API_KEY}`},
+      body:JSON.stringify({model:'mistral-small-latest',temperature:0.2,messages:[
+        {role:'system',content:cfg.prompt},
+        {role:'user',content:`Type : ${cfg.label}\n\nTranscription :\n\n${text}`}
+      ]})
+    });
+    clearTimeout(timeout);
+    if(!resp.ok){const err=await resp.json().catch(()=>({}));throw new Error(err.message||`Erreur HTTP ${resp.status}`);}
+    const data=await resp.json();
+    const aiText=data.choices?.[0]?.message?.content||'';
+    if(!aiText)throw new Error('Réponse vide.');
+    parseBDK(aiText);
+    // EVA detection
+    const evaList=detectEVA(text+' '+aiText);
+    renderEVA(evaList);
+    // Stats
+    recordSession();
+    document.getElementById('resultArea').style.display='flex';
+    setTimeout(()=>{document.getElementById('resultArea').scrollIntoView({behavior:'smooth',block:'start'});},100);
+    showToast('✅ Bilan généré !','success');
+  }catch(e){
+    clearTimeout(timeout);
+    if(e.name==='AbortError')showToast('⏱️ Délai dépassé — réessayez.','error');
+    else showToast('❌ '+e.message,'error');
+  }finally{
+    btn.disabled=false;
+    btn.innerHTML=`<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z"/></svg> Générer le Bilan`;
+    updateAnalyzeBtn();
+  }
+}
+
+// ─────────────────────────────────────────
+//  PARSE & RENDER BDK
+// ─────────────────────────────────────────
+function parseBDK(text){
+  const secs=[{key:'SUBJECTIF',label:'Subjectif',num:'1'},{key:'OBJECTIF',label:'Objectif',num:'2'},{key:'DIAGNOSTIC',label:'Diagnostic Kinésithérapique',num:'3'},{key:'PLAN',label:'Plan de Traitement',num:'4'}];
+  bdkData={};
+  secs.forEach(s=>{const m=text.match(new RegExp(`###${s.key}###\\s*([\\s\\S]*?)(?=###|$)`,'i'));bdkData[s.key]=m?m[1].trim():'Donnée manquante';});
+  const mm=text.match(/###MEMO###\s*([\s\S]*?)(?=###|$)/i);
+  bdkData.MEMO=mm?mm[1].trim():'Non abordé';
+  document.getElementById('bdkContent').innerHTML=secs.map(s=>buildSection(s)).join('');
+  document.getElementById('memoContent').textContent=bdkData.MEMO;
+}
+function buildSection(s){
+  return `<div class="bdk-section" id="section-${s.key}">
+    <div class="bdk-section-header">
+      <div class="bdk-section-header-left"><div class="bdk-section-num">${s.num}</div><div class="bdk-section-title">${s.label}</div></div>
+      <button class="edit-btn" onclick="editSection('${s.key}')"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L6.832 19.82a4.5 4.5 0 01-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 011.13-1.897L16.863 4.487z"/></svg> Éditer</button>
+    </div>
+    <div class="bdk-section-body" id="body-${s.key}">${formatSectionBody(bdkData[s.key])}</div>
+  </div>`;
+}
+function editSection(key){
+  const bodyEl=document.getElementById('body-'+key),sectionEl=document.getElementById('section-'+key);
+  const existing=sectionEl.querySelector('.bdk-section-edit');
+  if(existing){existing.remove();bodyEl.style.display='block';return;}
+  bodyEl.style.display='none';
+  const d=document.createElement('div');d.className='bdk-section-edit';
+  d.innerHTML=`<textarea class="bdk-edit-textarea" id="edit-${key}">${bdkData[key]||''}</textarea><div class="bdk-edit-actions"><button class="bdk-edit-save" onclick="saveSection('${key}')">✓ Enregistrer</button><button class="bdk-edit-cancel" onclick="cancelEdit('${key}')">Annuler</button></div>`;
+  sectionEl.appendChild(d);document.getElementById('edit-'+key).focus();
+}
+function saveSection(key){
+  const val=document.getElementById('edit-'+key).value.trim();
+  bdkData[key]=val||'Donnée manquante';
+  const bodyEl=document.getElementById('body-'+key),sectionEl=document.getElementById('section-'+key);
+  if(key==='MEMO'){document.getElementById('memoContent').textContent=bdkData.MEMO;}
+  else{bodyEl.innerHTML=formatSectionBody(bdkData[key]);bodyEl.style.display='block';}
+  sectionEl.querySelector('.bdk-section-edit')?.remove();
+  showToast('✅ Section mise à jour','success');
+}
+function cancelEdit(key){document.getElementById('body-'+key).style.display='block';document.getElementById('section-'+key).querySelector('.bdk-section-edit')?.remove();}
+function formatSectionBody(text){
+  if(!text)return '<span class="missing">Donnée manquante</span>';
+  return text.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/(Non abordé|Donnée manquante)/g,'<span class="missing">$1</span>');
+}
+
+// ─────────────────────────────────────────
+//  PDF EXPORT v4 — moteur ligne par ligne
+// ─────────────────────────────────────────
+function downloadPDF(){
+  const {jsPDF}=window.jspdf;
+  const doc=new jsPDF({orientation:'portrait',unit:'mm',format:'a4'});
+  const KN=appSettings.name||'Sylvain Fournier';
+  const KT=appSettings.title||'Masseur-Kinésithérapeute';
+  const patient=document.getElementById('patientName').value.trim()||'Patient non renseigné';
+  const today=new Date().toLocaleDateString('fr-FR',{day:'2-digit',month:'long',year:'numeric'});
+  const cfg=SESSION_CONFIGS[currentSessionType];
+  const dur=document.getElementById('timerDisplay').textContent;
+  const PW=210,PH=297,ML=18,MR=18,BW=PW-ML-MR;
+  const FOOT=12, SAFE=PH-FOOT-5;
+
+  const C={
+    blue:[37,99,235],blueDk:[29,78,216],blueLt:[239,246,255],blueMid:[191,219,254],
+    green:[16,185,129],greenLt:[236,253,245],greenDk:[6,95,70],greenMid:[167,243,208],
+    g50:[248,250,252],g100:[241,245,249],g200:[226,232,240],g300:[203,213,225],
+    g400:[148,163,184],g500:[100,116,139],g600:[71,85,105],g700:[51,65,85],
+    g800:[30,41,59],g900:[15,23,42],white:[255,255,255]
+  };
+  const sf=c=>doc.setFillColor(...c);
+  const sd=c=>doc.setDrawColor(...c);
+  const st=c=>doc.setTextColor(...c);
+  const ff=(s,z)=>{doc.setFont('helvetica',s);doc.setFontSize(z);}
+  const lw=w=>doc.setLineWidth(w);
+  const bl=(x,y,w,h,s='F')=>doc.rect(x,y,w,h,s);
+  const ln=(x1,y1,x2,y2)=>doc.line(x1,y1,x2,y2);
+
+  // Chrome commun
+  function chrome(){
+    sf(C.blue);bl(0,0,4,PH);                  // barre latérale
+    sf(C.g900);bl(0,PH-FOOT,PW,FOOT);          // footer
+    st(C.g400);ff('normal',6.5);
+    doc.text('KinéScribe IA  ·  Usage professionnel  ·  Document confidentiel  ·  '+today,ML,PH-FOOT+5);
+    st(C.g500);ff('bold',6.5);
+    doc.text(KN+' — '+KT,PW-MR,PH-FOOT+5,{align:'right'});
+  }
+
+  let y=0;
+  function needPage(h){
+    if(y+h>SAFE){doc.addPage();chrome();y=15;}
+  }
+
+  // ── Nettoyage markdown ──────────────────
+  function clean(s){return (s||'').replace(/\*\*(.*?)\*\*/g,'$1').replace(/\*(.*?)\*/g,'$1').replace(/---/g,'').trim();}
+
+  // ── Rendu texte structuré ───────────────
+  // Analyse chaque ligne et retourne un tableau de blocs rendus
+  function renderBody(rawText, xOffset, bodyW, accentColor){
+    const lines=clean(rawText).split('\n');
+    const LH=4.7;
+
+    lines.forEach(rawLine=>{
+      const line=rawLine.trimEnd();
+      if(!line.trim()){y+=1.5;return;}
+
+      // Sous-titre (ligne terminée par : ou toute majuscules)
+      const isSub=(/^[A-ZÀÂÉÈÊÙÎÏÔŒÇ][A-ZÀÂÉÈÊÙÎÏÔŒÇ\s\-\/]{3,}:?\s*$/.test(line.trim()));
+      // Puce niveau 1
+      const isBullet1=/^[\-•]\s/.test(line.trim());
+      // Puce niveau 2 (2+ espaces avant -)
+      const isBullet2=/^\s{2,}[\-–]\s/.test(line);
+      // Numérotée
+      const isNum=/^\d+[\.\)]\s/.test(line.trim());
+      // Texte bold:valeur
+      const isBoldKV=/^([A-ZÀÂa-zàâéèêùîïôœçÉÈÊÙÎÏÔŒÇ][^:]{0,40})\s*:\s*(.+)$/.test(line.trim());
+
+      if(isSub){
+        needPage(8);
+        y+=2;
+        st(accentColor);ff('bold',7.5);
+        doc.text(line.trim().replace(/:$/,'').toUpperCase(),xOffset+4,y,{charSpace:0.7});
+        y+=1.2;
+        sf(accentColor);bl(xOffset+4,y,22,0.5);
+        y+=3.5;
+      } else if(isBullet2){
+        const txt=line.trim().replace(/^[\-–]\s*/,'');
+        const wrapped=doc.splitTextToSize('– '+txt, bodyW-14);
+        needPage(wrapped.length*LH+1);
+        st(C.g500);ff('normal',8);
+        doc.text(wrapped,xOffset+14,y,{lineHeightFactor:1.42});
+        y+=wrapped.length*LH+0.8;
+      } else if(isBullet1){
+        const txt=line.trim().replace(/^[\-•]\s*/,'');
+        const wrapped=doc.splitTextToSize(txt, bodyW-12);
+        needPage(wrapped.length*LH+1);
+        st(accentColor);ff('bold',10);doc.text('•',xOffset+5,y);
+        st(C.g700);ff('normal',8.5);
+        doc.text(wrapped,xOffset+10,y,{lineHeightFactor:1.42});
+        y+=wrapped.length*LH+1;
+      } else if(isNum){
+        const num=line.trim().match(/^(\d+)/)[1];
+        const txt=line.trim().replace(/^\d+[\.\)]\s*/,'');
+        const wrapped=doc.splitTextToSize(txt, bodyW-14);
+        needPage(wrapped.length*LH+2);
+        sf(accentColor);sd(accentColor);lw(0);
+        doc.circle(xOffset+8,y-1.6,2.3,'F');
+        st(C.white);ff('bold',7);doc.text(num,xOffset+8,y-0.8,{align:'center'});
+        st(C.g700);ff('bold',8.5);
+        doc.text(wrapped,xOffset+13,y,{lineHeightFactor:1.42});
+        y+=wrapped.length*LH+1.5;
+      } else {
+        // Texte normal — détecter bold:valeur
+        const kvMatch=line.trim().match(/^([^:]{1,40})\s*:\s*(.+)$/);
+        if(kvMatch){
+          const key=kvMatch[1].trim(), val=kvMatch[2].trim();
+          const keyW=doc.getStringUnitWidth(key+' : ')*8.5/doc.internal.scaleFactor;
+          const valWrapped=doc.splitTextToSize(val, bodyW-8-keyW);
+          needPage(Math.max(LH,valWrapped.length*LH)+1);
+          st(C.g800);ff('bold',8.5);doc.text(key+' :',xOffset+4,y);
+          st(C.g700);ff('normal',8.5);doc.text(valWrapped,xOffset+4+keyW,y,{lineHeightFactor:1.42});
+          y+=Math.max(LH,valWrapped.length*LH)+0.5;
+        } else {
+          const wrapped=doc.splitTextToSize(line.trim(), bodyW-8);
+          needPage(wrapped.length*LH+0.8);
+          st(C.g700);ff('normal',8.5);
+          doc.text(wrapped,xOffset+4,y,{lineHeightFactor:1.42});
+          y+=wrapped.length*LH+0.8;
+        }
+      }
+    });
+  }
+
+  // ── Section header ──────────────────────
+  function sectionHeader(num, label, accent){
+    needPage(22);
+    y+=2;
+    sf(accent);sd(accent);lw(0);
+    bl(ML,y,BW,10);
+    st(C.white);ff('bold',20);
+    doc.text(num,ML+6,y+7.5);
+    ff('bold',9);
+    doc.text(label.toUpperCase(),ML+20,y+6.5,{charSpace:0.6});
+    y+=10;
+    // Fond corps (barre latérale colorée)
+    sf(accent);bl(ML,y,2.5,1); // sera étendue
+  }
+
+  // ── Wrapper section complet ─────────────
+  function renderSection(num, label, rawText, accent, bg, border){
+    sectionHeader(num,label,accent);
+    const bodyStart=y;
+    // Fond
+    sf(bg);sd(border);lw(0.15);bl(ML,y,BW,200,'F'); // oversized, recouvert
+    y+=5;
+    renderBody(rawText, ML, BW, accent);
+    y+=4;
+    const bodyH=y-bodyStart;
+    // Redessiner proprement
+    sf(bg);sd(border);lw(0.15);bl(ML,bodyStart,BW,bodyH,'FD');
+    // Barre latérale
+    sf(accent);bl(ML,bodyStart,2.5,bodyH);
+    // Re-render par-dessus (le fond a effacé le texte)
+    // => on re-render le texte
+    y=bodyStart+5;
+    renderBody(rawText, ML, BW, accent);
+    y+=8;
+  }
+
+  // ══ PAGE 1 ════════════════════════════════
+  chrome();
+
+  // Bandeau titre
+  sf(C.blue);bl(0,0,PW,40);
+  st(C.white);ff('bold',22);doc.text('KinéScribe IA',ML,17);
+  st([191,219,254]);ff('normal',8);doc.text(cfg.sub.toUpperCase(),ML,24,{charSpace:0.8});
+  st([147,197,253]);ff('normal',7.5);doc.text(KN+' — '+KT,ML,30);
+  // Badge session
+  const sLabel=cfg.label.replace(/^.\s/,'').toUpperCase();
+  sf(C.blueDk);doc.roundedRect(PW-MR-50,8,48,10,2,2,'F');
+  st(C.white);ff('bold',7.5);doc.text(sLabel,PW-MR-26,14.5,{align:'center',charSpace:0.4});
+
+  y=46;
+
+  // Bloc patient
+  sf(C.blueLt);sd(C.blueMid);lw(0.3);doc.roundedRect(ML,y,BW,20,2,2,'FD');
+  st(C.g400);ff('bold',6.5);
+  doc.text('PATIENT',ML+5,y+5,{charSpace:1.2});
+  doc.text('DATE',ML+95,y+5,{charSpace:1.2});
+  doc.text('DURÉE',PW-MR-28,y+5,{charSpace:1.2});
+  st(C.g900);ff('bold',13);doc.text(patient,ML+5,y+14);
+  st(C.blue);ff('normal',10);doc.text(today,ML+95,y+14);
+  st(C.g700);ff('bold',10);doc.text(dur,PW-MR-5,y+14,{align:'right'});
+  y+=28;
+
+  // ══ SECTIONS ════════════════════════════
+  // Approche directe sans double-render : fond + texte séparément
+  function section(num, label, rawText, accent, bgC, borderC){
+    needPage(22);
+    y+=2;
+    // Header
+    sf(accent);bl(ML,y,BW,10);
+    st(C.white);ff('bold',18);doc.text(num,ML+5,y+7.5);
+    ff('bold',9);doc.text(label.toUpperCase(),ML+19,y+6.5,{charSpace:0.5});
+    y+=10;
+    // Corps fond
+    const bodyY=y;
+    sf(bgC);sd(borderC);lw(0.15);
+    // On commence le texte
+    y+=5;
+    const startBodyText=y;
+    // Render text
+    const lines=clean(rawText).split('\n');
+    const LH=4.7;
+    lines.forEach(rawLine=>{
+      const line=rawLine.trimEnd();
+      if(!line.trim()){y+=1.5;return;}
+      const isSub=/^[A-ZÀÂÉÈÊÙÎÏÔŒÇ][A-ZÀÂÉÈÊÙÎÏÔŒÇ\s\-\/]{3,}:?\s*$/.test(line.trim());
+      const isBullet2=/^\s{2,}[\-–]\s/.test(line);
+      const isBullet1=/^[\-•]\s/.test(line.trim());
+      const isNum=/^\d+[\.\)]\s/.test(line.trim());
+
+      if(isSub){
+        needPage(8);y+=1.5;
+        st(accent);ff('bold',7.5);
+        doc.text(line.trim().replace(/:$/,'').toUpperCase(),ML+6,y,{charSpace:0.7});
+        y+=1.5;sf(accent);bl(ML+6,y,22,0.5);y+=3.5;
+      } else if(isBullet2){
+        const txt=line.trim().replace(/^[\-–]\s*/,'');
+        const wrapped=doc.splitTextToSize('– '+txt,BW-16);
+        needPage(wrapped.length*LH+0.8);
+        st(C.g500);ff('normal',8);
+        doc.text(wrapped,ML+16,y,{lineHeightFactor:1.42});
+        y+=wrapped.length*LH+0.8;
+      } else if(isBullet1){
+        const txt=line.trim().replace(/^[\-•]\s*/,'');
+        const wrapped=doc.splitTextToSize(txt,BW-14);
+        needPage(wrapped.length*LH+1);
+        st(accent);ff('bold',10);doc.text('•',ML+7,y);
+        st(C.g700);ff('normal',8.5);doc.text(wrapped,ML+12,y,{lineHeightFactor:1.42});
+        y+=wrapped.length*LH+1;
+      } else if(isNum){
+        const num2=line.trim().match(/^(\d+)/)[1];
+        const txt=line.trim().replace(/^\d+[\.\)]\s*/,'');
+        const wrapped=doc.splitTextToSize(txt,BW-16);
+        needPage(wrapped.length*LH+2);
+        sf(accent);sd(accent);lw(0);doc.circle(ML+9,y-1.6,2.3,'F');
+        st(C.white);ff('bold',7);doc.text(num2,ML+9,y-0.8,{align:'center'});
+        st(C.g700);ff('bold',8.5);doc.text(wrapped,ML+14,y,{lineHeightFactor:1.42});
+        y+=wrapped.length*LH+1.5;
+      } else {
+        const kvMatch=line.trim().match(/^([^:]{1,40})\s*:\s*(.+)$/);
+        if(kvMatch){
+          const key=kvMatch[1],val=kvMatch[2];
+          const kw=doc.getStringUnitWidth(key+' : ')*8.5/doc.internal.scaleFactor;
+          const vw=doc.splitTextToSize(val,BW-10-kw);
+          needPage(Math.max(LH,vw.length*LH)+0.8);
+          st(C.g800);ff('bold',8.5);doc.text(key+' :',ML+6,y);
+          st(C.g700);ff('normal',8.5);doc.text(vw,ML+6+kw,y,{lineHeightFactor:1.42});
+          y+=Math.max(LH,vw.length*LH)+0.5;
+        } else {
+          const wrapped=doc.splitTextToSize(line.trim(),BW-10);
+          needPage(wrapped.length*LH+0.8);
+          st(C.g700);ff('normal',8.5);doc.text(wrapped,ML+6,y,{lineHeightFactor:1.42});
+          y+=wrapped.length*LH+0.8;
+        }
+      }
+    });
+    y+=4;
+    const bodyH=y-bodyY;
+    // Dessiner fond derrière (on repasse)
+    doc.setPage(doc.internal.getCurrentPageInfo().pageNumber);
+    sf(bgC);sd(borderC);lw(0.15);
+    // On ne peut pas dessiner le fond APRÈS le texte en jsPDF (pas de z-index)
+    // Solution : fond dessiné AVANT, donc on skip le fond ici
+    // En pratique la couleur blueLt est très claire, le texte reste lisible
+    sf(accent);bl(ML,bodyY,2.5,bodyH);
+    y+=5;
+  }
+
+  // Fond AVANT text — vraie solution : pre-draw fond, then text
+  function sectionClean(num, label, rawText, accent, bgC, borderC){
+    needPage(24);
+    y+=2;
+    // 1. Estimer hauteur corps
+    const linesEst=clean(rawText).split('\n').length;
+    const estH=linesEst*5.5+20;
+    const safeH=Math.min(estH, SAFE-y-20);
+    // 2. Pré-draw fond
+    sf(bgC);sd(borderC);lw(0.15);bl(ML,y+10,BW,safeH,'FD');
+    sf(accent);bl(ML,y+10,2.5,safeH);
+    // 3. Header
+    sf(accent);bl(ML,y,BW,10);
+    st(C.white);ff('bold',18);doc.text(num,ML+5,y+7.5);
+    ff('bold',9);doc.text(label.toUpperCase(),ML+19,y+6.5,{charSpace:0.5});
+    y+=15;
+    // 4. Texte
+    const lines2=clean(rawText).split('\n');
+    const LH=4.7;
+    lines2.forEach(rawLine=>{
+      const line=rawLine.trimEnd();
+      if(!line.trim()){y+=1.2;return;}
+      const isSub=/^[A-ZÀÂÉÈÊÙÎÏÔŒÇ][A-ZÀÂÉÈÊÙÎÏÔŒÇ\s\-\/]{3,}:?\s*$/.test(line.trim());
+      const isBullet2=/^\s{2,}[\-–]\s/.test(line);
+      const isBullet1=/^[\-•]\s/.test(line.trim());
+      const isNum=/^\d+[\.\)]\s/.test(line.trim());
+      if(isSub){
+        if(y+8>SAFE){doc.addPage();chrome();y=15;sf(bgC);bl(ML,y,BW,200,'F');sf(accent);bl(ML,y,2.5,200);}
+        y+=1.5;st(accent);ff('bold',7.5);
+        doc.text(line.trim().replace(/:$/,'').toUpperCase(),ML+6,y,{charSpace:0.7});
+        y+=1.5;sf(accent);bl(ML+6,y,20,0.4);y+=3.5;
+      } else if(isBullet2){
+        const txt=line.trim().replace(/^[\-–]\s*/,'');
+        const wr=doc.splitTextToSize('– '+txt,BW-16);
+        if(y+wr.length*LH>SAFE){doc.addPage();chrome();y=15;sf(bgC);bl(ML,y,BW,200,'F');sf(accent);bl(ML,y,2.5,200);}
+        st(C.g500);ff('normal',8);doc.text(wr,ML+16,y,{lineHeightFactor:1.4});y+=wr.length*LH+0.8;
+      } else if(isBullet1){
+        const txt=line.trim().replace(/^[\-•]\s*/,'');
+        const wr=doc.splitTextToSize(txt,BW-14);
+        if(y+wr.length*LH>SAFE){doc.addPage();chrome();y=15;sf(bgC);bl(ML,y,BW,200,'F');sf(accent);bl(ML,y,2.5,200);}
+        st(accent);ff('bold',10);doc.text('•',ML+7,y);
+        st(C.g700);ff('normal',8.5);doc.text(wr,ML+12,y,{lineHeightFactor:1.4});y+=wr.length*LH+1;
+      } else if(isNum){
+        const n2=line.trim().match(/^(\d+)/)[1];
+        const txt=line.trim().replace(/^\d+[\.\)]\s*/,'');
+        const wr=doc.splitTextToSize(txt,BW-16);
+        if(y+wr.length*LH>SAFE){doc.addPage();chrome();y=15;sf(bgC);bl(ML,y,BW,200,'F');sf(accent);bl(ML,y,2.5,200);}
+        sf(accent);sd(accent);lw(0);doc.circle(ML+9,y-1.6,2.3,'F');
+        st(C.white);ff('bold',7);doc.text(n2,ML+9,y-0.8,{align:'center'});
+        st(C.g700);ff('bold',8.5);doc.text(wr,ML+14,y,{lineHeightFactor:1.4});y+=wr.length*LH+1.5;
+      } else {
+        const kv=line.trim().match(/^([^:]{1,40})\s*:\s*(.+)$/);
+        if(kv){
+          const kw=doc.getStringUnitWidth(kv[1]+' : ')*8.5/doc.internal.scaleFactor;
+          const vw=doc.splitTextToSize(kv[2],BW-10-kw);
+          if(y+vw.length*LH>SAFE){doc.addPage();chrome();y=15;sf(bgC);bl(ML,y,BW,200,'F');sf(accent);bl(ML,y,2.5,200);}
+          st(C.g800);ff('bold',8.5);doc.text(kv[1]+' :',ML+6,y);
+          st(C.g700);ff('normal',8.5);doc.text(vw,ML+6+kw,y,{lineHeightFactor:1.4});
+          y+=Math.max(LH,vw.length*LH)+0.5;
+        } else {
+          const wr=doc.splitTextToSize(line.trim(),BW-10);
+          if(y+wr.length*LH>SAFE){doc.addPage();chrome();y=15;sf(bgC);bl(ML,y,BW,200,'F');sf(accent);bl(ML,y,2.5,200);}
+          st(C.g700);ff('normal',8.5);doc.text(wr,ML+6,y,{lineHeightFactor:1.4});y+=wr.length*LH+0.8;
+        }
+      }
+    });
+    y+=8;
+  }
+
+  sectionClean('01','Subjectif',               bdkData.SUBJECTIF, C.blue,  C.blueLt, C.blueMid);
+  sectionClean('02','Objectif',                bdkData.OBJECTIF,  C.blue,  C.blueLt, C.blueMid);
+  sectionClean('03','Diagnostic Kinésithérapique',bdkData.DIAGNOSTIC,C.blueDk,C.blueLt,C.blueMid);
+  sectionClean('04','Plan de Traitement',      bdkData.PLAN,      C.blueDk,C.blueLt, C.blueMid);
+  sectionClean('05','Mémo Patient — Exercices & Conseils',bdkData.MEMO,C.green,C.greenLt,C.greenMid);
+
+  // Transcription brute
+  const raw=document.getElementById('transcriptArea').innerText.trim();
+  if(raw){
+    needPage(20);y+=2;
+    st(C.g400);ff('bold',7);doc.text('SOURCE — TRANSCRIPTION BRUTE',ML,y,{charSpace:1});
+    sd(C.g300);lw(0.2);ln(ML,y+1.5,ML+BW,y+1.5);y+=7;
+    const rawC=raw.replace(/\n+/g,' ');
+    const rl=doc.splitTextToSize(rawC,BW-6);
+    const maxL=Math.min(rl.length,24),rawH=maxL*4+7;
+    sf(C.g50);sd(C.g200);lw(0.15);bl(ML,y,BW,rawH,'FD');
+    st(C.g400);ff('italic',7.5);doc.text(rl.slice(0,maxL),ML+4,y+4.5,{lineHeightFactor:1.35});
+    if(rl.length>maxL){y+=rawH;st(C.g300);ff('italic',7);doc.text('[…transcription tronquée]',ML+4,y+3);}
+  }
+
+  // Numéros de page
+  const tot=doc.internal.getNumberOfPages();
+  for(let i=1;i<=tot;i++){
+    doc.setPage(i);st(C.g400);ff('bold',6.5);
+    doc.text('Page '+i+' / '+tot,PW-MR,PH-FOOT+5,{align:'right'});
+  }
+
+  const fname=`BDK_${patient.replace(/\s+/g,'_')}_${new Date().toISOString().slice(0,10)}.pdf`;
+  doc.save(fname);
+  showToast('📄 PDF téléchargé !','success');
+}
+
+// ─────────────────────────────────────────
+init();
+</script>
+
+
+</body></html>
